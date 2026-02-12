@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>9Y Anime</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#12002b;color:white}
+header{background:#2b0057;padding:15px;text-align:center}
+header h1{margin:0;color:#c77dff}
+#search{width:90%;max-width:400px;padding:10px;border-radius:20px;border:none;margin-top:10px}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;padding:15px}
+.card{background:#1d003b;border-radius:10px;overflow:hidden;text-align:center;transition:.2s}
+.card:hover{transform:scale(1.05)}
+.card img{width:100%;height:220px;object-fit:cover}
+.card h3{font-size:14px;margin:8px}
+.card button{background:#9d4edd;border:none;color:white;padding:8px 12px;border-radius:20px;margin-bottom:10px;cursor:pointer}
+#platformBox{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7)}
+#platformContent{background:#2b0057;margin:20% auto;padding:20px;width:80%;border-radius:15px;text-align:center}
+#platformContent a{display:block;background:#c77dff;color:black;text-decoration:none;margin:10px;padding:10px;border-radius:20px}
+footer{text-align:center;padding:10px;background:#2b0057;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>9Y Anime</h1>
+<p>Watch Anime on Official Free Platforms</p>
+<input type="text" id="search" placeholder="Search anime..." onkeyup="filterAnime()">
+</header>
+
+<div class="container" id="animeList"></div>
+
+<footer>
+We do not host any content. All links go to official platforms.
+</footer>
+
+<div id="platformBox">
+  <div id="platformContent">
+    <h3>Choose Platform</h3>
+    <a href="https://www.youtube.com/@MuseAsia" target="_blank">Muse Asia (YouTube)</a>
+    <a href="https://www.youtube.com/@AniOneAsia" target="_blank">Ani-One Asia (YouTube)</a>
+    <a href="https://www.crunchyroll.com" target="_blank">Crunchyroll (Free)</a>
+    <button onclick="closeBox()" style="background:red;color:white;border:none;padding:8px;border-radius:20px">Close</button>
+  </div>
+</div>
+
+<script>
+const animeData=[
+{name:"Naruto",img:"https://cdn.myanimelist.net/images/anime/13/17405.jpg"},
+{name:"Naruto Shippuden",img:"https://cdn.myanimelist.net/images/anime/5/17407.jpg"},
+{name:"One Piece",img:"https://cdn.myanimelist.net/images/anime/6/73245.jpg"},
+{name:"Attack on Titan",img:"https://cdn.myanimelist.net/images/anime/10/47347.jpg"},
+{name:"Demon Slayer",img:"https://cdn.myanimelist.net/images/anime/1286/99889.jpg"},
+{name:"Jujutsu Kaisen",img:"https://cdn.myanimelist.net/images/anime/1171/109222.jpg"},
+{name:"Death Note",img:"https://cdn.myanimelist.net/images/anime/9/9453.jpg"},
+{name:"Dragon Ball Z",img:"https://cdn.myanimelist.net/images/anime/3/40451.jpg"},
+{name:"Dragon Ball Super",img:"https://cdn.myanimelist.net/images/anime/7/74606.jpg"},
+{name:"Bleach",img:"https://cdn.myanimelist.net/images/anime/2/77669.jpg"},
+{name:"My Hero Academia",img:"https://cdn.myanimelist.net/images/anime/10/78745.jpg"},
+{name:"Tokyo Ghoul",img:"https://cdn.myanimelist.net/images/anime/5/64449.jpg"},
+{name:"Black Clover",img:"https://cdn.myanimelist.net/images/anime/2/88336.jpg"},
+{name:"Fairy Tail",img:"https://cdn.myanimelist.net/images/anime/5/18179.jpg"},
+{name:"Haikyuu",img:"https://cdn.myanimelist.net/images/anime/7/76014.jpg"},
+{name:"Blue Lock",img:"https://cdn.myanimelist.net/images/anime/8/102343.jpg"},
+{name:"Chainsaw Man",img:"https://cdn.myanimelist.net/images/anime/1806/126216.jpg"},
+{name:"Spy x Family",img:"https://cdn.myanimelist.net/images/anime/1441/122795.jpg"},
+{name:"One Punch Man",img:"https://cdn.myanimelist.net/images/anime/12/76049.jpg"},
+{name:"Mob Psycho 100",img:"https://cdn.myanimelist.net/images/anime/8/80356.jpg"},
+{name:"Tokyo Revengers",img:"https://cdn.myanimelist.net/images/anime/1812/120962.jpg"},
+{name:"Hunter x Hunter",img:"https://cdn.myanimelist.net/images/anime/1337/99013.jpg"},
+{name:"Fullmetal Alchemist",img:"https://cdn.myanimelist.net/images/anime/1223/96541.jpg"},
+{name:"Re:Zero",img:"https://cdn.myanimelist.net/images/anime/11/79410.jpg"},
+{name:"Steins;Gate",img:"https://cdn.myanimelist.net/images/anime/5/73199.jpg"},
+{name:"Vinland Saga",img:"https://cdn.myanimelist.net/images/anime/1500/103005.jpg"},
+{name:"Sword Art Online",img:"https://cdn.myanimelist.net/images/anime/11/39717.jpg"},
+{name:"Dr. Stone",img:"https://cdn.myanimelist.net/images/anime/1613/102576.jpg"},
+{name:"Fire Force",img:"https://cdn.myanimelist.net/images/anime/13/94745.jpg"},
+{name:"Code Geass",img:"https://cdn.myanimelist.net/images/anime/5/50331.jpg"},
+{name:"Erased",img:"https://cdn.myanimelist.net/images/anime/10/77957.jpg"},
+{name:"Parasyte",img:"https://cdn.myanimelist.net/images/anime/3/73178.jpg"},
+{name:"Noragami",img:"https://cdn.myanimelist.net/images/anime/7/64293.jpg"},
+{name:"Gintama",img:"https://cdn.myanimelist.net/images/anime/4/50331.jpg"},
+{name:"JoJo",img:"https://cdn.myanimelist.net/images/anime/3/17997.jpg"},
+{name:"Overlord",img:"https://cdn.myanimelist.net/images/anime/3/86395.jpg"},
+{name:"Berserk",img:"https://cdn.myanimelist.net/images/anime/1/77904.jpg"},
+{name:"The Promised Neverland",img:"https://cdn.myanimelist.net/images/anime/1125/96929.jpg"},
+{name:"Your Lie in April",img:"https://cdn.myanimelist.net/images/anime/3/67177.jpg"},
+{name:"Clannad",img:"https://cdn.myanimelist.net/images/anime/13/18267.jpg"},
+{name:"Toradora",img:"https://cdn.myanimelist.net/images/anime/13/75542.jpg"},
+{name:"Angel Beats",img:"https://cdn.myanimelist.net/images/anime/10/22061.jpg"},
+{name:"Fruits Basket",img:"https://cdn.myanimelist.net/images/anime/1442/105791.jpg"},
+{name:"Cowboy Bebop",img:"https://cdn.myanimelist.net/images/anime/4/19644.jpg"},
+{name:"Samurai Champloo",img:"https://cdn.myanimelist.net/images/anime/6/73671.jpg"},
+{name:"Trigun",img:"https://cdn.myanimelist.net/images/anime/7/20310.jpg"},
+{name:"Inuyasha",img:"https://cdn.myanimelist.net/images/anime/13/17405.jpg"},
+{name:"Baki",img:"https://cdn.myanimelist.net/images/anime/4/74161.jpg"},
+{name:"Megalo Box",img:"https://cdn.myanimelist.net/images/anime/2/86829.jpg"},
+{name:"Dorohedoro",img:"https://cdn.myanimelist.net/images/anime/1517/100633.jpg"},
+{name:"Violet Evergarden",img:"https://cdn.myanimelist.net/images/anime/1795/95088.jpg"},
+{name:"Ranking of Kings",img:"https://cdn.myanimelist.net/images/anime/1341/110462.jpg"},
+{name:"Odd Taxi",img:"https://cdn.myanimelist.net/images/anime/1775/109401.jpg"},
+{name:"Beastars",img:"https://cdn.myanimelist.net/images/anime/1818/101804.jpg"},
+{name:"No Game No Life",img:"https://cdn.myanimelist.net/images/anime/5/65187.jpg"},
+{name:"Konosuba",img:"https://cdn.myanimelist.net/images/anime/8/77831.jpg"},
+{name:"Seven Deadly Sins",img:"https://cdn.myanimelist.net/images/anime/10/76216.jpg"},
+{name:"Seraph of the End",img:"https://cdn.myanimelist.net/images/anime/12/73559.jpg"},
+{name:"Ajin",img:"https://cdn.myanimelist.net/images/anime/13/77932.jpg"},
+{name:"Another",img:"https://cdn.myanimelist.net/images/anime/4/75501.jpg"},
+{name:"Initial D",img:"https://cdn.myanimelist.net/images/anime/13/11460.jpg"},
+{name:"Food Wars",img:"https://cdn.myanimelist.net/images/anime/3/76049.jpg"},
+{name:"Kuroko no Basket",img:"https://cdn.myanimelist.net/images/anime/10/78745.jpg"},
+{name:"Free!",img:"https://cdn.myanimelist.net/images/anime/5/41367.jpg"},
+{name:"Slam Dunk",img:"https://cdn.myanimelist.net/images/anime/12/40979.jpg"},
+{name:"Great Teacher Onizuka",img:"https://cdn.myanimelist.net/images/anime/13/11460.jpg"},
+{name:"Monster",img:"https://cdn.myanimelist.net/images/anime/10/18793.jpg"},
+{name:"Hellsing",img:"https://cdn.myanimelist.net/images/anime/10/18793.jpg"},
+{name:"Devilman Crybaby",img:"https://cdn.myanimelist.net/images/anime/11/86679.jpg"},
+{name:"Plastic Memories",img:"https://cdn.myanimelist.net/images/anime/4/72750.jpg"},
+{name:"The Rising of the Shield Hero",img:"https://cdn.myanimelist.net/images/anime/1319/101577.jpg"},
+{name:"Gurren Lagann",img:"https://cdn.myanimelist.net/images/anime/4/5123.jpg"},
+{name:"Akame ga Kill",img:"https://cdn.myanimelist.net/images/anime/1429/95946.jpg"},
+{name:"Mirai Nikki",img:"https://cdn.myanimelist.net/images/anime/13/33465.jpg"},
+{name:"Charlotte",img:"https://cdn.myanimelist.net/images/anime/10/72750.jpg"},
+{name:"91 Days",img:"https://cdn.myanimelist.net/images/anime/11/80881.jpg"}
+];
+
+const container=document.getElementById("animeList");
+animeData.forEach(a=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${a.img}">
+<h3>${a.name}</h3>
+<button onclick="openBox()">Watch Free (Official)</button>
+</div>`;
+});
+
+function filterAnime(){
+let v=document.getElementById("search").value.toLowerCase();
+document.querySelectorAll(".card").forEach(c=>{
+let t=c.querySelector("h3").innerText.toLowerCase();
+c.style.display=t.includes(v)?"":"none";
+});
+}
+function openBox(){document.getElementById("platformBox").style.display="block";}
+function closeBox(){document.getElementById("platformBox").style.display="none";}
+</script>
+
+</body>
+</html>
